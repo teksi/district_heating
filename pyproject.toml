@@ -1,0 +1,20 @@
+[tool.ruff]
+line-length = 99
+target-version = "py37"
+
+[tool.ruff.lint]
+extend-select = [
+    "I",   # isort
+    "UP",  # pyupgrade
+    "W",   # pycodestyle warnings
+]
+# Same behaviour as autoflake --remove-unused-variables
+extend-safe-fixes = ["F841"]
+
+[tool.qgis-plugin-ci]
+plugin_path = "plugin/teksi_district_heating"
+github_organization_slug = "TEKSI"
+project_slug = "district_heating"
+transifex_organization = "teksi"
+transifex_project = "tdh-plugin"
+transifex_resource = "tdh-plugin"

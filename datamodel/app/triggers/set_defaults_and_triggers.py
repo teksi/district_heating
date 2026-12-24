@@ -1,10 +1,14 @@
-#!/usr/bin/env python3
+from __future__ import annotations
 
 import psycopg
 from pum import SqlContent
 
 
-def check_owner(connection: psycopg.Connection, table_schema: str, table_name: str):
+class TableOwnershipError(Exception):
+    """Raised when the current user is not, or cannot be verified as, the owner of a table."""
+
+
+def check_owner(connection: psycopg.Connection, table_schema: str, table_name: str) -> bool:
     try:
         cursor = SqlContent(
             " SELECT rolname FROM pg_roles WHERE pg_has_role( CURRENT_USER, oid, 'member');"
@@ -16,13 +20,14 @@ def check_owner(connection: psycopg.Connection, table_schema: str, table_name: s
         ).execute(connection)
         owner = cursor.fetchone()
 
-        is_owner = True if owner in roles else False
-    except Exception as e:
-        print("An error occurred:", e)
-    return is_owner
+    except psycopg.Error as e:
+        raise TableOwnershipError(
+            f"Could not check owner of {table_schema}.{table_name}: {e}"
+        ) from e
+    return owner in roles
 
 
-def create_last_modification_trigger(tbl: str, parent_tbl: str = None):
+def create_last_modification_trigger(tbl: str, parent_tbl: str | None = None):
     parent = (
         f"_parent('tdh_od.{parent_tbl}')" if parent_tbl else "()"
     )  # as parent:_tbl is a tuple, we don't need additional brackets
@@ -49,7 +54,7 @@ def create_oid_default(tbl: str):
 
 def set_defaults_and_triggers(
     connection: psycopg.Connection,
-    SingleInheritances: dict = {},
+    SingleInheritances: dict | None = None,
 ):
     """
     Creates the triggers and sets default values for TEKSI District Heating
@@ -57,6 +62,8 @@ def set_defaults_and_triggers(
     :param SingleInheritances: dictionary of all SingleInheritances in database
     """
 
+    if SingleInheritances is None:
+        SingleInheritances = {}
     cursor = SqlContent(
         "select table_name from information_schema.tables WHERE table_schema = 'tdh_od'"
     ).execute(connection)
@@ -71,7 +78,7 @@ def set_defaults_and_triggers(
         if found:
             query = create_oid_default(entry[0])
             SqlContent(query).execute(connection)
-        if entry[0] in SingleInheritances.keys():  # Find Subclasses
+        if entry[0] in SingleInheritances:  # Find Subclasses
             cursor = SqlContent(f"""select 1 from information_schema.columns
                 WHERE table_schema = 'tdh_od'
                 AND table_name = '{SingleInheritances[entry[0]]}'
@@ -84,7 +91,9 @@ def set_defaults_and_triggers(
                     )
                     SqlContent(query).execute(connection)
                 else:
-                    raise Exception(f"Must be owner of tdh_od.{entry[0]} to create triggers")
+                    raise TableOwnershipError(
+                        f"Must be owner of tdh_od.{entry[0]} to create triggers"
+                    )
         else:
             cursor = SqlContent(f"""select 1 from information_schema.columns
                 WHERE table_schema = 'tdh_od'
@@ -96,4 +105,6 @@ def set_defaults_and_triggers(
                     query = create_last_modification_trigger(entry[0])
                     SqlContent(query).execute(connection)
                 else:
-                    raise Exception(f"Must be owner of tdh_od.{entry[0]} to create triggers")
+                    raise TableOwnershipError(
+                        f"Must be owner of tdh_od.{entry[0]} to create triggers"
+                    )

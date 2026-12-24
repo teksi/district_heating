@@ -1,11 +1,14 @@
-#!/usr/bin/env python3
+from __future__ import annotations
+
 import psycopg
 from pirogue.utils import insert_command, select_columns, table_parts, update_command
 
 
 def extra_cols(
-    connection: psycopg.Connection, extra_definition: dict = {}, skip_prefix: bool = False
+    connection: psycopg.Connection, extra_definition: dict | None = None, skip_prefix: bool = False
 ):
+    if extra_definition is None:
+        extra_definition = {}
     if extra_definition:
         str = ", " + "\n    ,".join(
             [
@@ -25,7 +28,9 @@ def extra_cols(
     return ""
 
 
-def extra_joins(connection: psycopg.Connection, extra_definition: dict = {}):
+def extra_joins(connection: psycopg.Connection, extra_definition: dict | None = None):
+    if extra_definition is None:
+        extra_definition = {}
     if extra_definition:
         str = "\n    ".join(
             [
@@ -41,7 +46,9 @@ def extra_joins(connection: psycopg.Connection, extra_definition: dict = {}):
     return ""
 
 
-def insert_extra(connection: psycopg.Connection, extra_definition: dict = {}):
+def insert_extra(connection: psycopg.Connection, extra_definition: dict | None = None):
+    if extra_definition is None:
+        extra_definition = {}
     if extra_definition:
         str = "\n     ".join(
             [
@@ -72,7 +79,9 @@ def insert_extra(connection: psycopg.Connection, extra_definition: dict = {}):
     return ""
 
 
-def update_extra(connection: psycopg.Connection, extra_definition: dict = {}):
+def update_extra(connection: psycopg.Connection, extra_definition: dict | None = None):
+    if extra_definition is None:
+        extra_definition = {}
     if extra_definition:
         str = "\n     ".join(
             [

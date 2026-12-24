@@ -31,7 +31,7 @@ def _cmd(args):
         subprocess.check_output(args, stderr=subprocess.STDOUT)
     except subprocess.CalledProcessError as e:
         print(e.output)
-        raise e
+        raise
 
 
 def files_description(version):
@@ -47,7 +47,7 @@ tdh_{version}_structure_and_demo_data.backup | Complete backup with structure an
 
 * If you plan to **use tdh for production**, it is more likely you will be using the plain SQL `tdh_{version}_structure_with_value_lists.sql`.
 * If you want to **give a try at tdh**, you will likely restore the `tdh_{version}_structure_and_demo_data.backup` backup file.
-"""  # noqa
+"""
 
 
 def create_dumps(**args):

@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-
-
 # sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 from pkg_resources import DistributionNotFound, get_distribution, parse_version

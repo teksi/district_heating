@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+from __future__ import annotations
+
 import logging
 import os
 import re
@@ -22,7 +23,7 @@ class Hook(HookBase):
         SRID: int = 2056,
         modification_ci: bool = False,
         lang_code: str = "en",
-        modification_yaml: Path = None,
+        modification_yaml: Path | None = None,
     ):
         """
         Creates the schema tdh_app for TEKSI district_heating Module
@@ -162,7 +163,7 @@ class Hook(HookBase):
 
     def load_modification(
         self,
-        modification_config: set = None,
+        modification_config: set | None = None,
     ):
         """
         initializes the tdh app schema for usage of a modification
@@ -200,7 +201,7 @@ class Hook(HookBase):
 
     def manage_vl(
         self,
-        config: set = None,
+        config: set | None = None,
     ):
         """
         manages activation/deactivation of tdh value list of a modification
@@ -223,12 +224,12 @@ class Hook(HookBase):
             file_name = curr_dir / sql_file.get("file")
             self.run_sql_file(file_name, sql_vars)
 
-    def run_sql_file(self, file_path: str, variables: dict = None):
+    def run_sql_file(self, file_path: str, variables: dict | None = None):
         with open(file_path) as f:
             sql = f.read()
         self.run_sql(sql, variables)
 
-    def run_sql(self, sql: str, variables: dict = None):
+    def run_sql(self, sql: str, variables: dict | None = None):
         if variables is None:
             variables = {}
         if (
@@ -261,7 +262,7 @@ class Hook(HookBase):
                 value, var_type = meta["value"], meta["type"].lower()
 
                 if var_type == "number":  # Directly insert SQL without escaping
-                    if isinstance(value, float) or isinstance(value, int):
+                    if isinstance(value, (float, int)):
                         formatted_vars[key] = psycopg.sql.SQL(f"{value}")
                     else:  # avoid injection
                         raise ValueError(f"Value '{value}' is not float or int.")

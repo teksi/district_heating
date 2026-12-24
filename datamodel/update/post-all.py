@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-
-
-try:
-    pass
-except ImportError:
-    pass
-
 from pum.core.deltapy import DeltaPy
 from view.create_views import create_views
 

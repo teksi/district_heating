@@ -11,6 +11,10 @@ extend-select = [
 # Same behaviour as autoflake --remove-unused-variables
 extend-safe-fixes = ["F841"]
 
+[tool.ruff.lint.per-file-ignores]
+# pum hook files use hyphenated names (pre-all.py, post-all.py)
+"datamodel/update/*" = ["N999"]
+
 [tool.qgis-plugin-ci]
 plugin_path = "plugin/teksi_district_heating"
 github_organization_slug = "TEKSI"

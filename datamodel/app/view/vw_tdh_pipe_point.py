@@ -1,6 +1,7 @@
-#!/usr/bin/env python3
 #
 # -- View: vw_tdh_pipe_point
+
+from __future__ import annotations
 
 import argparse
 import os
@@ -12,7 +13,7 @@ from yaml import safe_load
 from .utils.extra_definition_utils import extra_cols
 
 
-def vw_tdh_pipe_point(connection: psycopg.Connection, extra_definition: dict = None):
+def vw_tdh_pipe_point(connection: psycopg.Connection, extra_definition: dict | None = None):
     """
     Creates tdh_pipe_point view
     :param connection: a psycopg connection object
